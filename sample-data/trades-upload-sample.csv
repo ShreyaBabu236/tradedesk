@@ -1,0 +1,9 @@
+trade_ref,account_code,symbol,side,quantity,price,fees,counterparty,trade_date,settlement_date,notes
+TRD-CSV-1001,ACC-1001,SPY,BUY,15.0000,594.250000,4.50,Goldman Sachs,2026-12-25,,Valid Friday trade -> T+1 Mon 2026-12-28
+TRD-CSV-1002,ACC-1002,AAPL,SELL,2.0000,242.500000,1.50,Morgan Stanley,2026-12-24,,Valid partial sell of 5 AAPL settled
+TRD-CSV-1002,ACC-1002,AAPL,SELL,1.0000,242.500000,1.50,Morgan Stanley,2026-12-24,,Rejected: duplicate trade_ref in CSV
+TRD-20261215-0001,ACC-1001,AAPL,BUY,10.0000,220.000000,2.00,Goldman Sachs,2026-12-24,,Rejected: duplicate trade_ref in DB
+TRD-CSV-1003,ACC-1002,AAPL,SELL,4.0000,242.500000,1.50,Morgan Stanley,2026-12-24,,Rejected: oversell (only 3 left after TRD-CSV-1002)
+TRD-CSV-1004,ACC-1001,MSFT,BUY,5.0000,420.000000,2.00,Citadel Sec,2026-12-25,2026-12-26,Rejected: Saturday settlement date
+TRD-CSV-1005,ACC-1001,INVALID,BUY,5.0000,100.000000,1.00,Citadel Sec,2026-12-24,,Rejected: unknown symbol
+TRD-CSV-1006,ACC-1001,JPM,BUY,-3.0000,245.000000,1.00,Citadel Sec,2026-12-24,,Rejected: non-positive quantity

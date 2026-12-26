@@ -60,18 +60,26 @@ export function DashboardView({ dashboard, onNavigate }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {dashboard.recentTrades.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50/70">
-                    <td className="num px-4 py-2.5 text-xs font-medium text-slate-900">{t.tradeRef}</td>
-                    <td className="num px-4 py-2.5 text-xs text-slate-600">{t.accountCode}</td>
-                    <td className="num px-4 py-2.5 text-xs font-semibold text-slate-900">{t.symbol}</td>
-                    <td className="px-4 py-2.5"><Badge value={t.side} /></td>
-                    <td className="num px-4 py-2.5 text-right text-xs text-slate-700">{fmtNum(t.quantity)}</td>
-                    <td className="num px-4 py-2.5 text-right text-xs text-slate-700">{fmtPrice(t.price)}</td>
-                    <td className="num px-4 py-2.5 text-xs text-slate-600">{t.settlementDate}</td>
-                    <td className="px-4 py-2.5"><Badge value={t.status} /></td>
+                {dashboard.recentTrades.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-500">
+                      No trades booked yet.
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  dashboard.recentTrades.map((t) => (
+                    <tr key={t.id} className="hover:bg-slate-50/70">
+                      <td className="num px-4 py-2.5 text-xs font-medium text-slate-900">{t.tradeRef}</td>
+                      <td className="num px-4 py-2.5 text-xs text-slate-600">{t.accountCode}</td>
+                      <td className="num px-4 py-2.5 text-xs font-semibold text-slate-900">{t.symbol}</td>
+                      <td className="px-4 py-2.5"><Badge value={t.side} /></td>
+                      <td className="num px-4 py-2.5 text-right text-xs text-slate-700">{fmtNum(t.quantity)}</td>
+                      <td className="num px-4 py-2.5 text-right text-xs text-slate-700">{fmtPrice(t.price)}</td>
+                      <td className="num px-4 py-2.5 text-xs text-slate-600">{t.settlementDate}</td>
+                      <td className="px-4 py-2.5"><Badge value={t.status} /></td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

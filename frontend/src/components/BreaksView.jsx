@@ -5,22 +5,32 @@ import { Badge, fmtPrice } from './Badge.jsx';
 
 export function BreaksView({ onDataChanged, notify }) {
   const [breaks, setBreaks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [filters, setFilters] = useState({ status: '', breakType: '' });
   const [csvFile, setCsvFile] = useState(null);
   const [detectedDate, setDetectedDate] = useState('2026-12-26');
   const [reconciling, setReconciling] = useState(false);
+  const [reconError, setReconError] = useState('');
   const [reconResult, setReconResult] = useState(null);
 
   const [selected, setSelected] = useState(null);
   const [editStatus, setEditStatus] = useState('RESOLVED');
   const [editNotes, setEditNotes] = useState('');
+  const [updateError, setUpdateError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const loadBreaks = async () => {
+    setLoading(true);
+    setLoadError('');
     try {
       const data = await api.getBreaks(filters);
       setBreaks(data);
     } catch (err) {
+      setLoadError(err.message);
       notify('error', err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -32,6 +42,7 @@ export function BreaksView({ onDataChanged, notify }) {
     e.preventDefault();
     if (!csvFile) return;
     setReconciling(true);
+    setReconError('');
     setReconResult(null);
     try {
       const res = await api.reconcileBrokerCsv(csvFile, detectedDate);
@@ -43,6 +54,7 @@ export function BreaksView({ onDataChanged, notify }) {
       await loadBreaks();
       onDataChanged();
     } catch (err) {
+      setReconError(err.message);
       notify('error', err.message);
     } finally {
       setReconciling(false);
@@ -51,6 +63,8 @@ export function BreaksView({ onDataChanged, notify }) {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setUpdateError('');
     try {
       await api.updateBreak(selected.id, { status: editStatus, resolutionNotes: editNotes });
       notify('success', `Break ${selected.breakRef} marked ${editStatus}.`);
@@ -58,7 +72,10 @@ export function BreaksView({ onDataChanged, notify }) {
       await loadBreaks();
       onDataChanged();
     } catch (err) {
+      setUpdateError(err.message);
       notify('error', err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -121,6 +138,12 @@ export function BreaksView({ onDataChanged, notify }) {
           </button>
         </form>
 
+        {reconError && (
+          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+            {reconError}
+          </div>
+        )}
+
         {reconResult && (
           <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
             <span className="text-slate-600">Scope: <span className="num font-medium text-slate-900">{reconResult.scopeStart} → {reconResult.scopeEnd}</span></span>
@@ -176,7 +199,15 @@ export function BreaksView({ onDataChanged, notify }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {breaks.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={10} className="px-4 py-8 text-center text-slate-500">Loading breaks…</td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={10} className="px-4 py-8 text-center text-rose-700">{loadError}</td>
+                </tr>
+              ) : breaks.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-slate-500">
                     No breaks found. Upload a broker CSV above to run reconciliation.
@@ -209,6 +240,7 @@ export function BreaksView({ onDataChanged, notify }) {
                           setSelected(b);
                           setEditStatus(b.status === 'OPEN' ? 'RESOLVED' : b.status);
                           setEditNotes(b.resolutionNotes || '');
+                          setUpdateError('');
                         }}
                         className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                       >
@@ -233,6 +265,11 @@ export function BreaksView({ onDataChanged, notify }) {
               </button>
             </div>
             <form onSubmit={handleUpdate} className="space-y-4 p-5">
+              {updateError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                  {updateError}
+                </div>
+              )}
               <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{selected.description}</div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
@@ -266,9 +303,10 @@ export function BreaksView({ onDataChanged, notify }) {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                  disabled={saving}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
                 >
-                  Save Update
+                  {saving ? 'Saving…' : 'Save Update'}
                 </button>
               </div>
             </form>

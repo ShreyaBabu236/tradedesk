@@ -19,6 +19,8 @@ const EMPTY_FORM = {
 
 export function TradesView({ accounts, securities, onDataChanged, notify }) {
   const [trades, setTrades] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [filters, setFilters] = useState({ status: '', accountCode: '', symbol: '' });
   const [showBookModal, setShowBookModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -28,14 +30,20 @@ export function TradesView({ accounts, securities, onDataChanged, notify }) {
 
   const [csvFile, setCsvFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [uploadResult, setUploadResult] = useState(null);
 
   const loadTrades = async () => {
+    setLoading(true);
+    setLoadError('');
     try {
       const data = await api.getTrades(filters);
       setTrades(data);
     } catch (err) {
+      setLoadError(err.message);
       notify('error', err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,6 +96,7 @@ export function TradesView({ accounts, securities, onDataChanged, notify }) {
     e.preventDefault();
     if (!csvFile) return;
     setUploading(true);
+    setUploadError('');
     setUploadResult(null);
     try {
       const res = await api.uploadTradesCsv(csvFile);
@@ -99,6 +108,7 @@ export function TradesView({ accounts, securities, onDataChanged, notify }) {
       await loadTrades();
       onDataChanged();
     } catch (err) {
+      setUploadError(err.message);
       notify('error', err.message);
     } finally {
       setUploading(false);
@@ -181,6 +191,12 @@ export function TradesView({ accounts, securities, onDataChanged, notify }) {
             <Upload className="h-3.5 w-3.5" /> {uploading ? 'Uploading…' : 'Upload CSV'}
           </button>
         </form>
+
+        {uploadError && (
+          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+            {uploadError}
+          </div>
+        )}
 
         {uploadResult && (
           <div className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
@@ -272,7 +288,15 @@ export function TradesView({ accounts, securities, onDataChanged, notify }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {trades.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={12} className="px-4 py-8 text-center text-slate-500">Loading trades…</td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={12} className="px-4 py-8 text-center text-rose-700">{loadError}</td>
+                </tr>
+              ) : trades.length === 0 ? (
                 <tr>
                   <td colSpan={12} className="px-4 py-8 text-center text-slate-500">No trades match the current filters.</td>
                 </tr>

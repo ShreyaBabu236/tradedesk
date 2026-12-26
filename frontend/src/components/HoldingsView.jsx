@@ -5,10 +5,14 @@ import { Badge, fmtMoney, fmtNum, fmtPrice } from './Badge.jsx';
 export function HoldingsView({ accounts, securities, refreshKey, notify }) {
   const [holdings, setHoldings] = useState([]);
   const [ledger, setLedger] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [accountFilter, setAccountFilter] = useState('');
   const [symbolFilter, setSymbolFilter] = useState('');
 
   useEffect(() => {
+    setLoading(true);
+    setLoadError('');
     Promise.all([
       api.getHoldings({ accountCode: accountFilter, symbol: symbolFilter }),
       api.getCashLedger(accountFilter),
@@ -17,7 +21,11 @@ export function HoldingsView({ accounts, securities, refreshKey, notify }) {
         setHoldings(h);
         setLedger(l);
       })
-      .catch((err) => notify('error', err.message));
+      .catch((err) => {
+        setLoadError(err.message);
+        notify('error', err.message);
+      })
+      .finally(() => setLoading(false));
   }, [accountFilter, symbolFilter, refreshKey]);
 
   return (
@@ -69,7 +77,15 @@ export function HoldingsView({ accounts, securities, refreshKey, notify }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {holdings.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={10} className="px-4 py-8 text-center text-slate-500">Loading holdings…</td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={10} className="px-4 py-8 text-center text-rose-700">{loadError}</td>
+                </tr>
+              ) : holdings.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-slate-500">No holdings found.</td>
                 </tr>
@@ -119,17 +135,31 @@ export function HoldingsView({ accounts, securities, refreshKey, notify }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {ledger.map((e) => (
-                <tr key={e.id} className="hover:bg-slate-50/70">
-                  <td className="num px-4 py-2.5 text-slate-600">{e.valueDate}</td>
-                  <td className="num px-4 py-2.5 text-slate-700">{e.accountCode}</td>
-                  <td className="px-4 py-2.5"><Badge value={e.entryType} /></td>
-                  <td className="px-4 py-2.5 text-slate-700">{e.description}</td>
-                  <td className={`num px-4 py-2.5 text-right font-semibold ${Number(e.amount) < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
-                    {fmtMoney(e.amount, e.currency)}
-                  </td>
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">Loading cash ledger…</td>
                 </tr>
-              ))}
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-rose-700">{loadError}</td>
+                </tr>
+              ) : ledger.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">No cash ledger entries found.</td>
+                </tr>
+              ) : (
+                ledger.map((e) => (
+                  <tr key={e.id} className="hover:bg-slate-50/70">
+                    <td className="num px-4 py-2.5 text-slate-600">{e.valueDate}</td>
+                    <td className="num px-4 py-2.5 text-slate-700">{e.accountCode}</td>
+                    <td className="px-4 py-2.5"><Badge value={e.entryType} /></td>
+                    <td className="px-4 py-2.5 text-slate-700">{e.description}</td>
+                    <td className={`num px-4 py-2.5 text-right font-semibold ${Number(e.amount) < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                      {fmtMoney(e.amount, e.currency)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

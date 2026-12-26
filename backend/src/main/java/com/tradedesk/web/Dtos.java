@@ -99,7 +99,96 @@ public class Dtos {
             Long id, String actionRef, String symbol, String securityName,
             CorporateActionType actionType, LocalDate exDate, LocalDate recordDate, LocalDate payDate,
             BigDecimal cashRate, BigDecimal ratioNumerator, BigDecimal ratioDenominator,
-            BigDecimal cashInLieuPrice, CorporateActionStatus status, String description
+            BigDecimal cashInLieuPrice, CorporateActionStatus status, String description,
+            Instant appliedAt, Instant reversedAt, Instant createdAt
+    ) {}
+
+    public record CreateCorporateActionRequest(
+            String actionRef,
+            String symbol,
+            String actionType,
+            LocalDate exDate,
+            LocalDate recordDate,
+            LocalDate payDate,
+            BigDecimal cashRate,
+            BigDecimal ratioNumerator,
+            BigDecimal ratioDenominator,
+            BigDecimal cashInLieuPrice,
+            String description
+    ) {}
+
+    public record ApplyCorporateActionRequest(BigDecimal cashInLieuPrice) {}
+
+    public record CorporateActionPreviewLineDto(
+            Long accountId,
+            String accountCode,
+            String accountName,
+            BigDecimal eligibleQty,
+            BigDecimal tradeSettledQty,
+            BigDecimal priorCaDelta,
+            BigDecimal newTotalRaw,
+            BigDecimal roundedTotalQty,
+            BigDecimal wholeShareDelta,
+            BigDecimal fractionalQty,
+            BigDecimal cashInLieuPrice,
+            BigDecimal fractionalCashAmount,
+            BigDecimal dividendCashAmount,
+            BigDecimal totalCashCredit,
+            BigDecimal prevAvgCost,
+            BigDecimal newAvgCost,
+            BigDecimal currentHoldingSettledQty,
+            BigDecimal projectedHoldingSettledQty,
+            boolean alreadyApplied
+    ) {}
+
+    public record CorporateActionPreviewDto(
+            CorporateActionDto action,
+            boolean hasFractions,
+            boolean requiresCashInLieuPrice,
+            BigDecimal effectiveCashInLieuPrice,
+            boolean canApply,
+            String applyBlockedReason,
+            BigDecimal totalEligibleQty,
+            BigDecimal totalWholeShareDelta,
+            BigDecimal totalFractionalQty,
+            BigDecimal totalFractionalCash,
+            BigDecimal totalDividendCash,
+            BigDecimal totalCashCredit,
+            List<CorporateActionPreviewLineDto> lines
+    ) {}
+
+    public record CorporateActionApplicationDto(
+            Long id,
+            Long corporateActionId,
+            String actionRef,
+            String accountCode,
+            String symbol,
+            ApplicationEntryKind entryKind,
+            LocalDate effectiveDate,
+            BigDecimal eligibleQty,
+            BigDecimal wholeShareDelta,
+            BigDecimal fractionalQty,
+            BigDecimal cashInLieuPrice,
+            BigDecimal fractionalCashAmount,
+            BigDecimal cashAmount,
+            BigDecimal prevAvgCost,
+            BigDecimal newAvgCost,
+            Long reversalOfId,
+            Instant createdAt
+    ) {}
+
+    public record CorporateActionReversePreviewDto(
+            CorporateActionDto action,
+            boolean canReverse,
+            List<String> blockingReasons,
+            BigDecimal totalShareDeltaReversal,
+            BigDecimal totalCashReversal,
+            List<CorporateActionApplicationDto> applicationsToReverse
+    ) {}
+
+    public record CorporateActionApplyResultDto(
+            CorporateActionDto action,
+            List<CorporateActionApplicationDto> applications
     ) {}
 
     public record DashboardDto(

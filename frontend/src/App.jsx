@@ -159,7 +159,13 @@ export default function App() {
                 />
               )}
               {tab === 'breaks' && <BreaksView onDataChanged={loadAll} notify={notify} />}
-              {tab === 'corporate-actions' && <CorporateActionsView />}
+              {tab === 'corporate-actions' && (
+                <CorporateActionsView
+                  securities={securities}
+                  onDataChanged={loadAll}
+                  notify={notify}
+                />
+              )}
             </>
           )}
         </main>

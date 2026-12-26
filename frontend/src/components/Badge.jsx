@@ -19,6 +19,16 @@ const STYLES = {
   MEDIUM: 'bg-amber-50 text-amber-800 border-amber-200',
   LOW: 'bg-slate-100 text-slate-600 border-slate-200',
   TRADE_SETTLEMENT: 'bg-slate-100 text-slate-700 border-slate-200',
+  DIVIDEND: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  STOCK_SPLIT: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  BONUS_ISSUE: 'bg-sky-50 text-sky-700 border-sky-200',
+  ANNOUNCED: 'bg-sky-50 text-sky-700 border-sky-200',
+  APPLIED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  REVERSED: 'bg-amber-50 text-amber-800 border-amber-200',
+  FRACTIONAL_CASH: 'bg-teal-50 text-teal-700 border-teal-200',
+  CA_REVERSAL: 'bg-rose-50 text-rose-700 border-rose-200',
+  APPLY: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  REVERSAL: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
 export function Badge({ value }) {

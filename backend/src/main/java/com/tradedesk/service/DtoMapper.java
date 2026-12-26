@@ -145,7 +145,32 @@ public final class DtoMapper {
                 ca.getRatioDenominator(),
                 ca.getCashInLieuPrice(),
                 ca.getStatus(),
-                ca.getDescription()
+                ca.getDescription(),
+                ca.getAppliedAt(),
+                ca.getReversedAt(),
+                ca.getCreatedAt()
+        );
+    }
+
+    public static CorporateActionApplicationDto toCorporateActionApplicationDto(CorporateActionApplication a) {
+        return new CorporateActionApplicationDto(
+                a.getId(),
+                a.getCorporateAction().getId(),
+                a.getCorporateAction().getActionRef(),
+                a.getAccount().getAccountCode(),
+                a.getSecurity().getSymbol(),
+                a.getEntryKind(),
+                a.getEffectiveDate(),
+                a.getEligibleQty(),
+                a.getWholeShareDelta(),
+                a.getFractionalQty(),
+                a.getCashInLieuPrice(),
+                a.getFractionalCashAmount(),
+                a.getCashAmount(),
+                a.getPrevAvgCost(),
+                a.getNewAvgCost(),
+                a.getReversalOf() != null ? a.getReversalOf().getId() : null,
+                a.getCreatedAt()
         );
     }
 }

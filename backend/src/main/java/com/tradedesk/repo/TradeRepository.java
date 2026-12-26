@@ -46,5 +46,18 @@ public interface TradeRepository extends JpaRepository<Trade, Long> {
             @Param("securityId") Long securityId,
             @Param("asOfDate") LocalDate asOfDate);
 
+    @Query("""
+            SELECT DISTINCT t.account.id
+            FROM Trade t
+            WHERE t.security.id = :securityId
+              AND t.status = 'SETTLED'
+              AND t.settlementDate <= :asOfDate
+            """)
+    List<Long> findDistinctAccountIdsWithSettledTradesAsOf(
+            @Param("securityId") Long securityId,
+            @Param("asOfDate") LocalDate asOfDate);
+
+    List<Trade> findByAccountIdAndSecurityIdOrderByIdAsc(Long accountId, Long securityId);
+
     long countByStatus(TradeStatus status);
 }

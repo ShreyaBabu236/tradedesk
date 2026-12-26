@@ -71,4 +71,31 @@ export const api = {
     return request('/reconciliation/broker-csv', { method: 'POST', body: form });
   },
   getCorporateActions: () => request('/corporate-actions'),
+  createCorporateAction: (payload) =>
+    request('/corporate-actions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getCorporateActionApplications: (id) => request(`/corporate-actions/${id}/applications`),
+  previewCorporateAction: (id, cashInLieuPrice) => {
+    const qs = cashInLieuPrice !== undefined && cashInLieuPrice !== null && cashInLieuPrice !== ''
+      ? `?cashInLieuPrice=${encodeURIComponent(cashInLieuPrice)}`
+      : '';
+    return request(`/corporate-actions/${id}/preview${qs}`);
+  },
+  applyCorporateAction: (id, cashInLieuPrice) =>
+    request(`/corporate-actions/${id}/apply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cashInLieuPrice:
+          cashInLieuPrice !== undefined && cashInLieuPrice !== null && cashInLieuPrice !== ''
+            ? cashInLieuPrice
+            : null,
+      }),
+    }),
+  previewReverseCorporateAction: (id) => request(`/corporate-actions/${id}/reverse-preview`),
+  reverseCorporateAction: (id) =>
+    request(`/corporate-actions/${id}/reverse`, { method: 'POST' }),
 };

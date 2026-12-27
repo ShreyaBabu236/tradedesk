@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.tradedesk.service.BusinessDayCalculator;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BusinessDayCalculatorTest {
@@ -29,5 +30,16 @@ class BusinessDayCalculatorTest {
         assertThat(BusinessDayCalculator.nextBusinessDay(friday)).isEqualTo(expectedMonday);
         assertThat(BusinessDayCalculator.nextBusinessDay(saturday)).isEqualTo(expectedMonday);
         assertThat(BusinessDayCalculator.nextBusinessDay(sunday)).isEqualTo(expectedMonday);
+    }
+
+    @Test
+    void skipsHoliday() {
+        BusinessDayCalculator.setHolidays(Set.of(LocalDate.of(2027, 1, 1)));
+        try {
+            assertThat(BusinessDayCalculator.nextBusinessDay(LocalDate.of(2026, 12, 31)))
+                    .isEqualTo(LocalDate.of(2027, 1, 4));
+        } finally {
+            BusinessDayCalculator.setHolidays(Set.of());
+        }
     }
 }
